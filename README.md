@@ -1,6 +1,38 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kraepelin & Pauli Test Practice App
 
-## Getting Started
+A modern, high-performance web application designed to help users practice for the **Kraepelin** and **Pauli** psychological and psychometric tests. Built with **Next.js 16.3.0** (App Router), this application provides a highly customizable and realistic testing environment right in your browser.
+
+## 🚀 Features
+
+### 🧠 Two Distinct Test Modes
+*   **Kraepelin Test:** Add numbers from **bottom to top**. You have a set interval (e.g., 15 seconds) to complete as many as possible before the examiner calls "Pindah" (Next Column).
+*   **Pauli Test:** Add numbers from **top to bottom**. A marathon-style test where you work continuously across the grid for a set total time (e.g., 5, 10, or 60 minutes).
+
+### ⚙️ Customizable Setup
+Before starting a test, you can configure the environment to match your specific practice needs:
+*   **Custom Timers:** Adjust column intervals for Kraepelin or total duration for Pauli.
+*   **Focus Modes:** Choose between **Show All Columns** (classic paper simulation) or **Single Column Focus** (hides peripheral numbers to prevent distraction).
+*   **Audio Cues:** Toggle the "Pindah" (column shift) beep sound on or off.
+*   **Blind Mode:** Toggle off the live red error highlights to simulate a real paper test where you don't receive instant feedback, forcing you to rely on confidence.
+
+### 📊 Advanced Analytics & Dashboard
+Your test results are saved locally and visualized on a dynamic dashboard.
+*   **Work Curve Tracking:** Visualizes your performance (correct answers per column) over time.
+*   **Fatigue & Error Detection:** The chart dynamically changes color! **Blue** segments indicate stability or improvement. **Red** segments highlight where you experienced fatigue (dropping correct answers) or made consecutive errors.
+
+### 🌗 Global Theming & UI
+*   Clean, minimalistic design to maximize focus and reduce cognitive load.
+*   **Light & Dark Mode** support via a global toggle that remembers your preferences.
+*   Built entirely with raw CSS modules (No Tailwind) for ultra-fast, predictable styling.
+
+## 💻 Tech Stack
+*   **Framework:** [Next.js](https://nextjs.org/) (Version 16.3.0)
+*   **Routing:** App Router
+*   **Language:** TypeScript
+*   **Styling:** Vanilla CSS Modules (`data-theme` variable strategy)
+*   **Charts:** [Recharts](https://recharts.org/)
+
+## 🛠️ Getting Started
 
 First, run the development server:
 
@@ -16,21 +48,9 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 🎮 How to Play
+1. Select your desired test mode from the home screen.
+2. Configure your test settings (timers, focus mode, sound).
+3. Once the test starts, use your keyboard's **Number Pad / Number Keys (0-9)** to input the last digit of the sum of the two vertically adjacent numbers.
+4. *Optional:* Press the **Right Arrow** key to manually advance to the next column if you finish early.
+5. Review your Work Curve on the dashboard after the test concludes!
