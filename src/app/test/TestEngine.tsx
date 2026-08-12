@@ -34,11 +34,12 @@ export default function TestEngine() {
   const [soundEnabled, setSoundEnabled] = useState(true);
   const [hideErrors, setHideErrors] = useState(false);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [showRestartConfirm, setShowRestartConfirm] = useState(false);
 
   const [timeLeft, setTimeLeft] = useState(intervalTime);
   const [totalTime, setTotalTime] = useState(0);
   
-  const activeColRef = useRef<HTMLDivElement>(null);
+  const activeCellRef = useRef<HTMLDivElement>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   // Sync timeLeft when intervalTime changes during setup
@@ -113,6 +114,24 @@ export default function TestEngine() {
     } catch(e) {}
   };
 
+  const restartTest = () => {
+    setShowRestartConfirm(false);
+    const newGrid = [];
+    for (let c = 0; c < COLS; c++) {
+      const col = [];
+      for (let r = 0; r < ROWS; r++) {
+        col.push(Math.floor(Math.random() * 9) + 1);
+      }
+      newGrid.push(col);
+    }
+    setGrid(newGrid);
+    setRowIndex(mode === 'kraepelin' ? ROWS - 2 : 0);
+    setColIndex(0);
+    setAnswers({});
+    setTimeLeft(intervalTime);
+    setTotalTime(0);
+  };
+
   const finishTest = () => {
     setStatus('finished');
     if (timerRef.current) clearInterval(timerRef.current);
@@ -130,17 +149,17 @@ export default function TestEngine() {
     localStorage.setItem('kp_results', JSON.stringify(existing));
   };
 
-  // Auto-scroll to active column
+  // Auto-scroll to active cell when column changes
   useEffect(() => {
-    if (activeColRef.current && status === 'playing') {
-      activeColRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    if (activeCellRef.current && status === 'playing') {
+      activeCellRef.current.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
     }
   }, [colIndex, status]);
 
   // Key handler
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (status !== 'playing' || showExitConfirm) return;
+      if (status !== 'playing' || showExitConfirm || showRestartConfirm) return;
       
       // Handle numeric answers
       if (e.key >= '0' && e.key <= '9') {
@@ -276,12 +295,20 @@ export default function TestEngine() {
   return (
     <div className="test-board">
       <div className="test-header">
-        <button 
-          onClick={() => setShowExitConfirm(true)} 
-          style={{ background: 'none', border: 'none', color: 'var(--error-color)', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem' }}
-        >
-           ✕ Quit
-        </button>
+        <div style={{ display: 'flex', gap: '1rem' }}>
+          <button 
+            onClick={() => setShowExitConfirm(true)} 
+            style={{ background: 'none', border: 'none', color: 'var(--error-color)', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem' }}
+          >
+             ✕ Quit
+          </button>
+          <button 
+            onClick={() => setShowRestartConfirm(true)} 
+            style={{ background: 'none', border: 'none', color: 'var(--primary-color)', cursor: 'pointer', fontWeight: 'bold', fontSize: '1rem' }}
+          >
+             ↻ Restart
+          </button>
+        </div>
         <div className="timer">
           {mode === 'kraepelin' 
             ? `Next Column in: ${timeLeft}s` 
@@ -297,7 +324,6 @@ export default function TestEngine() {
           <div 
             key={cIdx} 
             className={`grid-col ${cIdx === colIndex ? 'active-col' : ''} ${cIdx < colIndex ? 'past-col' : ''}`}
-            ref={cIdx === colIndex ? activeColRef : null}
           >
             {col.map((num, rIdx) => {
               const isLast = rIdx === ROWS - 1;
@@ -309,7 +335,10 @@ export default function TestEngine() {
                 <div key={rIdx} className="cell-wrapper">
                   <div className="grid-num">{num}</div>
                   {!isLast && (
-                    <div className={`answer-slot ${isActiveInput ? 'active-slot' : ''}`}>
+                    <div 
+                      className={`answer-slot ${isActiveInput ? 'active-slot' : ''}`}
+                      ref={isActiveInput ? activeCellRef : null}
+                    >
                       {answer ? (
                         <span className={answer.correct || hideErrors ? 'ans-correct' : 'ans-wrong'}>
                           {answer.val}
@@ -334,6 +363,19 @@ export default function TestEngine() {
             <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
               <button className="btn-secondary" onClick={() => setShowExitConfirm(false)}>Cancel</button>
               <button className="btn-primary" style={{ background: 'var(--error-color)' }} onClick={() => router.push('/')}>Yes, Quit</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {showRestartConfirm && (
+        <div className="modal-overlay">
+          <div className="modal-content">
+            <h3>Restart Test?</h3>
+            <p>Are you sure you want to restart? Your current progress will be lost.</p>
+            <div style={{ display: 'flex', gap: '1rem', justifyContent: 'flex-end', marginTop: '1.5rem' }}>
+              <button className="btn-secondary" onClick={() => setShowRestartConfirm(false)}>Cancel</button>
+              <button className="btn-primary" onClick={restartTest}>Yes, Restart</button>
             </div>
           </div>
         </div>
